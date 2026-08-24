@@ -1,5 +1,6 @@
 blast-radius-*.html
 blast-radius-selftest.html
 *.pdf
+findings*.json
 __pycache__/
 .DS_Store

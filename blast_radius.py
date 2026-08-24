@@ -118,6 +118,9 @@ SERVICES = [
     dict(key="CloudTrail trails", svc="cloudtrail", op="describe-trails", args=[],
          scope="regional", sim="cloudtrail:DescribeTrails", tier="light", paginates=False,
          pick=lambda d: [t.get("Name") for t in d.get("trailList", [])]),
+    dict(key="SES identities", svc="ses", op="list-identities", args=[], scope="regional",
+         sim="ses:ListIdentities", tier="light", paginates=True,
+         pick=lambda d: list(d.get("Identities", []))),
     dict(key="IAM users", svc="iam", op="list-users", args=[], scope="global",
          sim="iam:ListUsers", tier="deep", paginates=True,
          pick=lambda d: [u.get("UserName") for u in d.get("Users", [])]),
@@ -550,6 +553,16 @@ def verdict(identity, granted, results, regions):
     if granted.get("admin"):
         return ("These credentials have administrator-level access. Their blast radius is the "
                 "entire account; the map below is only what happened to be running in %s." % where)
+    probed = [r for r in results if r["status"] != "skipped"]
+    blinded = (probed and not reach and not granted.get("statements")
+               and all(r["status"] in ("denied", "not-allowed", "throttled", "error")
+                       for r in probed))
+    if blinded:
+        return ("These credentials blocked enumeration of their own permissions, and every "
+                "service probed returned access-denied. They most likely hold a narrow, specific "
+                "permission this tool doesn't cover (for example a single service such as SES). "
+                "The blast radius could not be mapped from outside - which is itself a good sign "
+                "of a tightly-scoped credential.")
     return ("These credentials can reach %d service(s) and %d resource(s) in %s."
             % (len(reach), total, where))
 
