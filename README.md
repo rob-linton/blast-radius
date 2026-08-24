@@ -84,9 +84,17 @@ The tool is built not to trip AWS's rate limits or look like an attack:
 - **Paced and capped.** A call budget, a minimum delay with jitter between calls, the AWS
   CLI's adaptive retry, exponential backoff on any throttling, and a per-service
   circuit-breaker that stops the moment a service pushes back.
+- **Bounded pagination.** The AWS CLI pages through results for you, which on a large
+  account can be a lot of hidden calls. Each probe is capped with `--max-items` (default
+  300) so a big account can't turn one probe into a storm; the report marks anything
+  truncated with a `+` (for example `300+`).
 
-`--deep` turns on fuller probing (more services, more calls, more denials). Tune the pace
-with `--max-calls` and `--delay`.
+`--deep` turns on fuller probing (more services, more calls, more denials). `--all-regions`
+sweeps every enabled region instead of one (opt-in; the call budget auto-scales). Tune the
+pace with `--max-calls`, `--delay` and `--max-resources`.
+
+Reports are written owner-only (`chmod 600` on macOS/Linux) because they list real
+resource names. Add `--json PATH` for a machine-readable copy of the same findings.
 
 ## Options
 
@@ -94,10 +102,13 @@ with `--max-calls` and `--delay`.
 --region REGION        region for regional services (default us-east-1)
 --account ACCOUNT      expected 12-digit account ID (the safety gate)
 --access-key / --secret-key / --session-token   credentials (else prompt / env)
+--all-regions          sweep every enabled region (opt-in; budget auto-scales)
 --deep                 fuller probing (more calls, more denials)
 --max-calls N          hard cap on API calls (default 150)
+--max-resources N      cap resources fetched per probe (default 300)
 --delay SECONDS        minimum time between calls (default 0.25)
---out PATH             where to write the HTML
+--out PATH             where to write the HTML report
+--json PATH            also write the raw findings as JSON
 --no-open              don't open the report in a browser
 --selftest             render from synthetic data and exit
 ```
