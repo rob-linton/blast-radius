@@ -13,6 +13,11 @@ You can't contain a blast radius you've never measured. This measures it.
 
 ![example report](docs/example.png)
 
+*A real run against a read-only demo user. The account ID, principal and resource names have
+been replaced with placeholders, but the structure, counts and layout are exactly what the
+tool produces: a verdict line, the headline numbers, a graph of reachable services sized by
+what each one holds, the full reachability table, and the permissions the credentials carry.*
+
 ## Why it exists
 
 Most "what can this key do" answers involve installing a security platform or wiring up a
@@ -116,15 +121,17 @@ resource names. Add `--json PATH` for a machine-readable copy of the same findin
 ## What it looks at
 
 Identity and the principal's own policies (IAM), then a light read of S3, EC2, RDS, Lambda,
-DynamoDB, KMS, Secrets Manager, SNS, SQS, CloudFormation, ECS, EKS and CloudTrail — plus
-CloudWatch Logs, SSM and the IAM directory under `--deep`. It flags administrator-level
-access (an Allow on `Action:*` / `Resource:*`) prominently, because that means the blast
-radius is the whole account and the map is only what happened to be running.
+DynamoDB, KMS, Secrets Manager, SNS, SQS, CloudFormation, ECS, EKS, SES and CloudTrail —
+plus CloudWatch Logs, SSM and the IAM directory under `--deep`. It flags administrator-level
+access (root, or an Allow on `Action:*` / `Resource:*`) prominently, because that means the
+blast radius is the whole account and the map is only what happened to be running. When a
+credential is so tightly scoped that it can't even enumerate its own permissions, the tool
+says so plainly rather than pretending it found nothing.
 
 ## Notes
 
-- It maps a single region for regional services (the one you supply). Re-run per region if
-  you want the whole footprint.
+- By default it maps the single region you supply; add `--all-regions` to sweep every
+  enabled region in one run.
 - Reachability is inferred from IAM policy and the simulator plus a light probe; it is an
   audit aid, not a guarantee of every possible access path.
 - These are well-understood IAM concepts (policy evaluation, least privilege, credential
