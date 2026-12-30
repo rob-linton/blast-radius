@@ -11,6 +11,20 @@ that came back allowed.
 
 You can't contain a blast radius you've never measured. This measures it.
 
+## Try the report offline
+
+From a local copy of this repository, run the following command with Python 3.7+.
+The demo uses synthetic data and needs no AWS account, credentials or AWS CLI.
+
+```sh
+python3 blast_radius.py --selftest
+```
+
+Open `blast-radius-selftest.html` in a browser to explore the graph and sortable
+table.
+
+## Example report
+
 ![example report](docs/example.png)
 
 *A real run against a read-only demo user. The account ID, principal and resource names have
@@ -24,7 +38,7 @@ Most "what can this key do" answers involve installing a security platform or wi
 scanning service. This is a single script. Point it at a set of credentials and it hands
 you a picture in about a minute.
 
-## What you need
+## What you need for a live report
 
 - **The AWS CLI**, installed and on your PATH. That's the only dependency — it signs the
   requests and speaks every service's protocol so this tool doesn't have to. Install it
@@ -53,14 +67,6 @@ python3 blast_radius.py --region ap-southeast-2 --account 123456789012
 
 When it finishes it writes `blast-radius-<account>-<date>.html` and opens it in your
 browser.
-
-Want to see the output before you point it at anything real?
-
-```
-python3 blast_radius.py --selftest
-```
-
-renders a report from synthetic data, no AWS account touched.
 
 ## The safety gate
 
